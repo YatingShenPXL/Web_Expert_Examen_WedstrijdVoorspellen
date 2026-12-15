@@ -2,6 +2,7 @@ const express = require('express');
 const helmet = require('helmet');
 const morgan = require('morgan');
 
+const authRoutes = require('./routes/authRoutes');
 const matchRoutes = require('./routes/matchRoutes');
 const teamRoutes = require('./routes/teamRoutes');
 const playerRoutes = require('./routes/playerRoutes');
@@ -14,6 +15,7 @@ app.use(morgan('dev'))
 app.use(express.json());
 
 // Routes
+app.use('/auth', authRoutes);
 app.use('/matches', matchRoutes);
 app.use('/teams', teamRoutes);
 app.use('/player', playerRoutes);

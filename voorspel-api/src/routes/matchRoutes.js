@@ -1,12 +1,10 @@
 const express = require('express');
 const matchController = require('../controllers/matchController');
-const devUser = require('../middleware/devUser');
-const authorize = require('../middleware/authorize');
+const { authenticate, authorize } = require('../middleware/auth');
 
 const router = express.Router();
 
-// TODO auth: vervang devUser door authenticate
-router.use(devUser);
+router.use(authenticate);
 
 router.get('/', authorize('admin', 'player'), matchController.getMatches);
 router.post('/:id/predictions', authorize('player'), matchController.createPrediction);

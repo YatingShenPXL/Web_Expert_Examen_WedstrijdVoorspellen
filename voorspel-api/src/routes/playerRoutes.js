@@ -1,11 +1,10 @@
 const express = require('express');
 const playerController = require('../controllers/playerController');
-const devUser = require('../middleware/devUser');
+const { authenticate, authorize } = require('../middleware/auth');
 
 const router = express.Router();
 
-// TODO auth: vervang devUser door authenticate, authorize('player')
-router.use(devUser);
+router.use(authenticate, authorize('player'));
 
 router.get('/predictions', playerController.getPredictions);
 router.get('/ranking', playerController.getRanking);
