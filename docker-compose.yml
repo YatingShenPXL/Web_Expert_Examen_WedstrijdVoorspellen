@@ -1,0 +1,30 @@
+services:
+  mongo:
+    image: mongo:8
+    container_name: voorspel-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./voorspel-api
+    container_name: voorspel-api
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./voorspel-api/.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017/voorspellingen
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
