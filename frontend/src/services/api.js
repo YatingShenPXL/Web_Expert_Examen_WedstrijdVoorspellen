@@ -1,39 +1,39 @@
-import { auth } from '../stores/auth';
-import router from '../router';
+import { auth, logout } from '../stores/auth';
 
-// Eén plek voor: token meesturen, JSON parsen en fouten afhandelen.
-async function request(path, options = {}) {
-  const headers = { 'Content-Type': 'application/json', ...options.headers };
+// Alle requests naar de API gaan via deze functie.
+async function request(path, method = 'GET', body = null) {
+  const options = {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+  };
+
   if (auth.token) {
-    headers.Authorization = `Bearer ${auth.token}`;
+    options.headers.Authorization = `Bearer ${auth.token}`;
+  }
+  if (body) {
+    options.body = JSON.stringify(body);
   }
 
-  const res = await fetch(`/api${path}`, { ...options, headers });
-  const data = await res.json().catch(() => null);
+  const res = await fetch(`/api${path}`, options);
+  const data = await res.json();
 
-  // Token verlopen of ongeldig => uitloggen en naar login
+  // Token verlopen => uitloggen en terug naar de loginpagina
   if (res.status === 401 && auth.token) {
-    auth.logout();
-    router.push('/login');
+    logout();
+    window.location.href = '/login';
   }
-  // fetch gooit zelf geen fout bij 4xx/5xx, dus we controleren res.ok
+
+  // fetch gooit zelf geen fout bij 400/500, dus dat doen we zelf
   if (!res.ok) {
-    throw new Error(data?.message || `Fout ${res.status}`);
+    throw new Error(data.message);
   }
+
   return data;
 }
 
-export const api = {
-  login: (username, password) => request('/auth/login', {
-    method: 'POST',
-    body: JSON.stringify({ username, password }),
-  }),
-  getMatches: (status) => request(status ? `/matches?status=${status}` : '/matches'),
-  getTeams: () => request('/teams'),
-  getMyPredictions: () => request('/player/predictions'),
-  getRanking: () => request('/player/ranking'),
-  createPrediction: (matchId, homeScore, awayScore) => request(`/matches/${matchId}/predictions`, {
-    method: 'POST',
-    body: JSON.stringify({ homeScore, awayScore }),
-  }),
-};
+export const login = (username, password) => request('/auth/login', 'POST', { username, password });
+export const getMatches = () => request('/matches');
+export const getTeams = () => request('/teams');
+export const getMyPredictions = () => request('/player/predictions');
+export const getRanking = () => request('/player/ranking');
+export const createPrediction = (matchId, homeScore, awayScore) => request(`/matches/${matchId}/predictions`, 'POST', { homeScore, awayScore });

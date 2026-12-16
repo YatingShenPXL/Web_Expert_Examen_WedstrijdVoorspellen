@@ -1,26 +1,27 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { auth } from '../stores/auth';
-
-// Lazy loading (() => import(...)): pagina wordt pas geladen bij bezoek
-// en voorkomt een circulaire import (router -> view -> api -> router).
-const routes = [
-  { path: '/login', component: () => import('../views/LoginView.vue'), meta: { public: true } },
-  { path: '/', redirect: '/matches' },
-  { path: '/matches', component: () => import('../views/MatchesView.vue') },
-  { path: '/teams', component: () => import('../views/TeamsView.vue') },
-  { path: '/ranking', component: () => import('../views/RankingView.vue') },
-  { path: '/:pathMatch(.*)*', redirect: '/matches' },
-];
+import LoginView from '../views/LoginView.vue';
+import MatchesView from '../views/MatchesView.vue';
+import TeamsView from '../views/TeamsView.vue';
+import RankingView from '../views/RankingView.vue';
 
 const router = createRouter({
   history: createWebHistory(),
-  routes,
+  routes: [
+    { path: '/', redirect: '/matches' },
+    { path: '/login', component: LoginView },
+    { path: '/matches', component: MatchesView },
+    { path: '/teams', component: TeamsView },
+    { path: '/ranking', component: RankingView },
+  ],
 });
 
-// Navigation guard: enkel UX. De echte beveiliging is de JWT-check in de backend.
+// Niet ingelogd? Dan altijd naar /login.
+// (Enkel voor de gebruiker: de echte beveiliging zit in de backend.)
 router.beforeEach((to) => {
-  if (!to.meta.public && !auth.token) return '/login';
-  if (to.path === '/login' && auth.token) return '/matches';
+  if (to.path !== '/login' && !auth.token) {
+    return '/login';
+  }
   return true;
 });
 

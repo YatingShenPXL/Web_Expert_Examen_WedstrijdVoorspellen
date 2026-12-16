@@ -1,21 +1,22 @@
 import { reactive } from 'vue';
 
-// Gedeelde, reactieve login-state. localStorage zorgt dat je ingelogd blijft na F5.
+// Gedeelde login-gegevens. reactive => de UI past zich automatisch aan.
+// localStorage => je blijft ingelogd na F5.
 export const auth = reactive({
   token: localStorage.getItem('token'),
-  user: JSON.parse(localStorage.getItem('user') || 'null'),
-
-  login(token, user) {
-    this.token = token;
-    this.user = user;
-    localStorage.setItem('token', token);
-    localStorage.setItem('user', JSON.stringify(user));
-  },
-
-  logout() {
-    this.token = null;
-    this.user = null;
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-  },
+  username: localStorage.getItem('username'),
 });
+
+export function saveLogin(token, username) {
+  auth.token = token;
+  auth.username = username;
+  localStorage.setItem('token', token);
+  localStorage.setItem('username', username);
+}
+
+export function logout() {
+  auth.token = null;
+  auth.username = null;
+  localStorage.removeItem('token');
+  localStorage.removeItem('username');
+}
