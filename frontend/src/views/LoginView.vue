@@ -13,8 +13,13 @@ async function submit() {
   error.value = '';
   try {
     const data = await login(username.value, password.value);
+
+    if (data.user.role !== 'player') {
+      error.value = 'Deze app is enkel voor spelers.';
+      return;
+    }
     saveLogin(data.token, data.user.username);
-    
+
     router.push('/matches');
   } catch (err) {
     error.value = err.message;

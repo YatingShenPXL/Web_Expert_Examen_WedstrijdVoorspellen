@@ -17,7 +17,6 @@ const router = createRouter({
 });
 
 // Niet ingelogd? Dan altijd naar /login.
-// (Enkel voor de gebruiker: de echte beveiliging zit in de backend.)
 router.beforeEach((to) => {
   if (to.path !== '/login' && !auth.token) {
     return '/login';

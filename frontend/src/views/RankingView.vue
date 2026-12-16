@@ -22,6 +22,11 @@ onMounted(async () => {
 
   <p v-if="error" class="error">{{ error }}</p>
 
+  <div v-if="me" class="card">
+    Je staat op plaats <strong>{{ me.position }}</strong>
+    met <strong>{{ me.totalPoints }}</strong> punten.
+  </div>
+
   <table class="card table">
     <thead>
       <tr>

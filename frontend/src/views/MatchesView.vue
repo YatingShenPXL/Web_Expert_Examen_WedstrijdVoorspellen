@@ -31,9 +31,7 @@ function findPrediction(matchId) {
 const filteredMatches = computed(() => matches.value.filter((m) => {
   const names = `${m.homeTeam.name} ${m.awayTeam.name}`.toLowerCase();
   const fitsSearch = names.includes(search.value.toLowerCase());
-  const fitsTeam = teamFilter.value === ''
-    || m.homeTeam._id === teamFilter.value
-    || m.awayTeam._id === teamFilter.value;
+  const fitsTeam = teamFilter.value === '' || m.homeTeam._id === teamFilter.value || m.awayTeam._id === teamFilter.value;
   return fitsSearch && fitsTeam;
 }));
 </script>
